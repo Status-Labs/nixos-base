@@ -12,7 +12,7 @@ project keeps its own servers in a `deploy/` folder and uses this repo as a flak
   - Cloud VM drivers.
   - One disk laid out by disko: GPT with BIOS and UEFI boot partitions and an ext4 root.
   - GRUB that boots either way.
-  - systemd-networkd DHCP, with optional static IPv6.
+  - systemd-networkd with DHCP and optional static IPv6. **On DigitalOcean set `base.vps.network = "cloud-init"`**: it has no DHCP, so the server would be unreachable after the install.
 
 ## Opt-in building blocks
 | Module | What it does |
@@ -47,7 +47,7 @@ then owns the cloud side: creating the VM, its project, cost and metrics, and de
   `base.vps.convoy` (`project`, `provider`, `size`, `region`) and the first admin as the login user.
 - `fleet deploy` and `fleet ssh` look up the VM's current IP with `convoy list --json`.
 - Set `CONVOY` to run a Convoy checkout instead of the installed one, e.g.
-  `CONVOY="pnpm --silent --dir ~/src/convoy cli"`.
+  `CONVOY="pnpm --silent --dir $HOME/src/convoy cli"` (`~` doesn't work there). A checkout reads its settings from its own `.env`.
 
 ## Secrets
 - **Where they live:** encrypted in git under `deploy/secrets/<host>.yaml`. Each host's file is readable only by the admins in `deploy/keys/admins/` and by that host's own key in `deploy/keys/hosts/`.

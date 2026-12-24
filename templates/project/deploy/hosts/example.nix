@@ -8,6 +8,7 @@ in
   imports = with nixos-base.nixosModules; [ caddy postgres backups ];
 
   base.vps.disk = "/dev/sda"; # /dev/vda on DigitalOcean or Vultr
+  # base.vps.network = "cloud-init"; # needed on DigitalOcean, which has no DHCP
   base.caddy.email = null; # an address for Let's Encrypt expiry notices
 
   # Your app, e.g. a module your project exports:

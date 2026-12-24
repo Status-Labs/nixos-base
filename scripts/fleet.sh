@@ -12,7 +12,7 @@ die() { echo "fleet: $*" >&2; exit 1; }
 [[ -f flake.nix ]] || die "run this from the project root (where flake.nix is)"
 age_key=${SOPS_AGE_KEY_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/keys.txt}
 # Hosts whose address is "convoy:<vm>" live in Convoy; CONVOY overrides how it's run,
-# e.g. CONVOY="pnpm --silent --dir ~/src/convoy cli".
+# e.g. CONVOY="pnpm --silent --dir $HOME/src/convoy cli".
 read -r -a convoy <<<"${CONVOY:-convoy}"
 
 node() { nix eval --raw ".#deploy.nodes.$1.$2"; }
@@ -112,10 +112,11 @@ case $cmd in
     if [[ -n $ip ]]; then
       nixos-anywhere --extra-files "$tmp" --flake ".#$host" "root@$ip"
     else
+      # The full path, since CONVOY may run in another folder (pnpm --dir).
       # Convoy creates the VM with the first admin as its login user, then runs nixos-anywhere.
       settings=$(nix eval --json ".#nixosConfigurations.$host.config.base.vps.convoy")
       args=(create --server --name "${addr#convoy:}" --ssh-user "$(node "$host" sshUser)"
-        --nixos ".#$host" --nixos-extra-files "$tmp")
+        --nixos "$PWD#$host" --nixos-extra-files "$tmp")
       for opt in size region; do
         v=$(jq -r --arg o "$opt" '.[$o] // empty' <<<"$settings"); [[ -n $v ]] && args+=("--$opt" "$v")
       done

@@ -56,6 +56,8 @@
       checks = forAll (pkgs: {
         # Boots a VM running a Nix-built container app with a migrate step, behind Caddy.
         apps = import ./tests/apps.nix { inherit self pkgs; };
+        # A server gets its network from a DigitalOcean-style config drive, and runs nothing else in it.
+        cloud-init-network = import ./tests/cloud-init-network.nix { inherit self pkgs disko; };
         example-host = (self.lib.mkHost {
           system = pkgs.stdenv.hostPlatform.system;
           hostName = "example";
