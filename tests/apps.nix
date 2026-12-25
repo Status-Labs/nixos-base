@@ -1,5 +1,6 @@
 # A container app behind Caddy: the migrate run must finish before the app starts,
-# and the site must answer over HTTPS.
+# the site must answer over HTTPS,
+# and requests made while the app restarts must wait for it instead of failing.
 { self, pkgs }:
 let
   image = pkgs.dockerTools.streamLayeredImage {
@@ -34,5 +35,12 @@ pkgs.testers.runNixOSTest {
     # Only Caddy is public: the app port is bound to loopback.
     machine.fail("ss -ltnH 'sport = :8101' | grep -v 127.0.0.1")
     machine.succeed("podman inspect hello --format '{{.HostConfig.ReadonlyRootfs}}' | grep -qx true")
+    # A request made while the app is down is held until it's back.
+    machine.succeed("systemctl stop podman-hello.service")
+    machine.succeed("systemd-run --unit=visitor -p RemainAfterExit=yes ${pkgs.curl}/bin/curl -sfk -m 30 https://localhost/ -o /tmp/held")
+    machine.sleep(3)
+    machine.succeed("test ! -s /tmp/held && systemctl is-active visitor.service")
+    machine.succeed("systemctl start podman-hello.service")
+    machine.wait_until_succeeds("grep -qx migrated /tmp/held", timeout=30)
   '';
 }

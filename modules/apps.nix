@@ -50,6 +50,15 @@ let
         default = "";
         description = "Extra Caddy directives for the site, before the reverse_proxy.";
       };
+      holdFor = mkOption {
+        type = types.str;
+        default = "20s";
+        example = "0s";
+        description = ''
+          How long Caddy holds a request while the app can't be reached, such as during a
+          restart, before answering 502. "0s" answers at once.
+        '';
+      };
       environment = mkOption { type = types.attrsOf types.str; default = { }; };
       environmentFiles = mkOption {
         type = types.listOf types.str;
@@ -118,7 +127,10 @@ in
       extraConfig = ''
         encode zstd gzip
         ${a.caddyConfig}
-        reverse_proxy 127.0.0.1:${toString a.port}
+        reverse_proxy 127.0.0.1:${toString a.port} {
+          lb_try_duration ${a.holdFor}
+          lb_try_interval 250ms
+        }
       '';
     }) (lib.filterAttrs (_: a: a.domain != null) apps);
   };

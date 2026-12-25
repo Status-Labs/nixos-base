@@ -21,7 +21,7 @@ project keeps its own servers in a `deploy/` folder and uses this repo as a flak
 | `postgres` | Local Postgres on a Unix socket only, peer authentication; major version follows `system.stateVersion` |
 | `backups` | Nightly `pg_dump` (zstd) of `base.backups.databases`, plus dated copies in an S3/Tigris bucket kept `keepDays` |
 | `tailscale` | Joins your tailnet; SSH only over Tailscale (port 22 closed to the internet) |
-| `apps` | Containerized apps (`base.apps.<name>`): podman containers run by systemd, bound to 127.0.0.1, each served on its domain through Caddy. Optional migrate run before each start; read-only, no capabilities by default. See the comment at the top of `modules/apps.nix` |
+| `apps` | Containerized apps (`base.apps.<name>`): podman containers run by systemd, bound to 127.0.0.1, each served on its domain through Caddy, which holds requests while an app restarts. Optional migrate run before each start; read-only, no capabilities by default. See the comment at the top of `modules/apps.nix` |
 
 ## Using it in a project
 ```sh
